@@ -4,7 +4,7 @@ rendre plus obvious que les cartes sont cliquables
 
 gérer le warning de App.jsx
 
-
+Mon contact : rendre plus attractif
 
 Police : pour reprendre celle du flyer, installe-la avec npm i @fontsource/montserrat, importe-la dans main.jsx, puis mets font-family: 'Montserrat', system-ui, sans-serif; dans index.css.
 
