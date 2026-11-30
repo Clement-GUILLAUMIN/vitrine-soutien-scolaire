@@ -1,3 +1,14 @@
+todo perso : animation d'ouverture des cartes plus lente et avec un petit délai, pour laisser l'user voir
+
+rendre plus obvious que les cartes sont cliquables
+
+gérer le warning de App.jsx
+
+
+
+Police : pour reprendre celle du flyer, installe-la avec npm i @fontsource/montserrat, importe-la dans main.jsx, puis mets font-family: 'Montserrat', system-ui, sans-serif; dans index.css.
+
+
 # "Vitrine soutien scolaire" My Brochure Site to advertise my private lessons
 
 The latest render of the code is available [here](https://clement-guillaumin.github.io/vitrine-soutien-scolaire/)

@@ -2,7 +2,7 @@ import { Fragment, useState, useEffect, useRef } from 'react'
 import './App.css'
 import logo from './assets/logo_soutien_maxim.jpeg'
 import { annonces, competences, cv } from './FrontendData.jsx'
-
+import photoClement from './assets/photo_clement.jpg'
 
 const email_clem = "clement.guillaumin.dev@gmail.com"
 const tel_clem = "06 77 43 63 65"
@@ -48,10 +48,25 @@ function Accordion({ items, open, setOpen }) {
 
 function Accueil() {
   return (
-    <>
-      <h2>Bienvenue</h2>
-      <p>Soutien scolaire du primaire au lycée, en présentiel ou en distanciel.</p>
-    </>
+    <div className="hero">
+      <h2 className="hero-title">
+        <span>Besoin de</span>
+        <strong>Soutien<br />scolaire ?</strong>
+      </h2>
+
+      <div className="hero-visual">
+        <ul className="badges">
+          <li>Primaire</li>
+          <li>Collège</li>
+          <li>Lycée</li>
+        </ul>
+        <img src={photoClement} alt="Portrait" className="hero-photo" />
+      </div>
+
+      <p className="hero-text">
+        Je propose du soutien scolaire en présentiel et en distanciel.
+      </p>
+    </div>
   )
 }
 
