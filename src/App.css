@@ -60,13 +60,59 @@ body { display: block; font-family: system-ui, sans-serif; }
 
 .content ul { text-align: left; }
 
-/* Cards: as many columns as fit, never overflow */
-.cards {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+.content section { position: relative; }   /* à ajouter dans la règle existante */
+
+/* Flèche de l'accueil */
+.scroll-arrow {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 32px;
+  border: 0;
+  background: none;
+  color: #3b82f6;
+  cursor: pointer;
+  animation: bounce 1.6s ease-in-out infinite;
 }
-.card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(10px); }
+}
+
+/* Services en accordéon */
+.services { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; }
+
+.service { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+
+.service-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.service-title:hover { background: rgba(59, 130, 246, 0.08); }
+
+.chevron { transition: transform 0.3s; }
+.service.open .chevron { transform: rotate(180deg); }
+
+/* Déroulement animé : la hauteur passe de 0fr à 1fr */
+.service-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.service.open .service-body { grid-template-rows: 1fr; }
+.service-body > div { overflow: hidden; }
+.service-body p, .service-body ul { margin: 0 16px 16px; }
 
 /* Phones: sidebar becomes a top bar */
 @media (max-width: 700px) {
@@ -82,14 +128,3 @@ body { display: block; font-family: system-ui, sans-serif; }
 
 .sidebar header { font-weight: 600; text-align: center; line-height: 1.3; }
 
-.cta {
-  align-self: flex-start;
-  margin-top: 16px;
-  padding: 10px 20px;
-  border: 0;
-  border-radius: 8px;
-  background: #3b82f6;
-  color: #fff;
-  font-size: 1rem;
-  cursor: pointer;
-}

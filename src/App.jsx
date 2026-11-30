@@ -11,8 +11,18 @@ function Accueil({ goTo }) {
     <>
       <h2>Bienvenue</h2>
       <p>Soutien scolaire du primaire au lycée, en présentiel ou en distanciel.</p>
-      <button className="cta" onClick={() => goTo("services")}>
+      {/* <button className="cta" onClick={() => goTo("services")}>
         Voir les services
+      </button> */}
+      <button
+        className="scroll-arrow"
+        onClick={() => goTo("services")}
+        aria-label="Voir les services"
+      >
+        <svg viewBox="0 0 64 28" width="64" height="28" fill="none"
+             stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 6 L32 22 L58 6" />
+        </svg>
       </button>
     </>
   )
@@ -29,25 +39,46 @@ function Competences() {
   )
 }
 
-function Services() {
+function Services({ active }) {
+  const [open, setOpen] = useState(null) // index du service déroulé
+
+  // Quand on arrive sur la section, on déroule le premier service
+  useEffect(() => {
+    if (active === "services") setOpen((o) => (o === null ? 0 : o))
+  }, [active])
+
   return (
     <>
       <h2>Services proposés</h2>
-      <div className="cards">
-        {annonces.map((a) => (
-          <article key={a.titre} className="card">
-            <h3>{a.titre}</h3>
-            <p>{a.matieres}</p>
-            {a.liste && (
-              <ul>{a.liste.map((m) => <li key={m}>{m}</li>)}</ul>
-            )}
-            <p>
-              <strong>Tarif</strong><br />
-              Présentiel : {a.tarif.presentiel} €/h<br />
-              Distanciel : {a.tarif.distanciel} €/h
-            </p>
-          </article>
-        ))}
+      <div className="services">
+        {annonces.map((a, i) => {
+          const isOpen = open === i
+          return (
+            <article key={a.titre} className={`service ${isOpen ? "open" : ""}`}>
+              <button
+                className="service-title"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : i)}
+              >
+                {a.titre}
+                <span className="chevron" aria-hidden="true">▾</span>
+              </button>
+              <div className="service-body">
+                <div>
+                  <p>{a.matieres}</p>
+                  {a.liste && (
+                    <ul>{a.liste.map((m) => <li key={m}>{m}</li>)}</ul>
+                  )}
+                  <p>
+                    <strong>Tarif</strong><br />
+                    Présentiel : {a.tarif.presentiel} €/h<br />
+                    Distanciel : {a.tarif.distanciel} €/h
+                  </p>
+                </div>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </>
   )
@@ -117,13 +148,13 @@ export default function App() {
         </nav>
       </aside>
 
-      <main className="content" ref={contentRef} tabIndex={0}>
-        {sections.map((s) => (
-          <section key={s.id} id={s.id}>
-            <s.Component goTo={goTo} />
-          </section>
-        ))}
-      </main>
+     <main className="content" ref={contentRef} tabIndex={0}>
+  {sections.map((s) => (
+    <section key={s.id} id={s.id}>
+      <s.Component goTo={goTo} active={active} />
+    </section>
+  ))}
+</main>
     </div>
   )
 }
