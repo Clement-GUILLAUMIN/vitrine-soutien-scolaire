@@ -1,13 +1,21 @@
+import cvImage from './assets/cvImage.jpg'
+import cvPdf from './assets/cvPDF.pdf'
+
 export const competences = [
   "Diplômé d'une Licence en informatique",
   "Bac S, mention Très Bien",
   "Niveau Anglais C1 certifié par l'Université de Lille",
 ];
 
+export const cv = {
+  pdf: cvPdf,
+  image: cvImage,
+}
+
 
 const matieresFortes = [
   "NSI / Technologie",
-  "Mathématiques (dont Maths Expertes / Complémentaires)", 
+  "Mathématiques (dont Maths Expertes / Complémentaires)",
   "Anglais",
   "Physique-Chimie",
   "SVT",
@@ -33,4 +41,3 @@ export const annonces = [
   },
   //TODO post-bac cf gensdeconfiance
 ];
-

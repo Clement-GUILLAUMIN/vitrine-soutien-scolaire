@@ -5,13 +5,15 @@ html, body, #root {
   margin: 0;
   padding: 0;
   max-width: none;
-  overflow: hidden;            /* the page itself never scrolls */
+  overflow: hidden;            /* la page elle-même ne défile jamais */
 }
 body { display: block; font-family: system-ui, sans-serif; }
 
 .layout { display: flex; height: 100dvh; }
 
-/* Sidebar */
+
+/* ===== Sidebar ===== */
+
 .sidebar {
   width: 220px;
   flex-shrink: 0;
@@ -22,8 +24,15 @@ body { display: block; font-family: system-ui, sans-serif; }
   padding: 24px 16px;
   background: #1f2937;
   color: white;
+  /* la sidebar ne montre jamais de barre de défilement non plus */
+  overflow-y: auto;
+  scrollbar-width: none;
 }
+.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar header { font-weight: 600; text-align: center; line-height: 1.3; }
 .logo { width: 120px; }
+
 .sidebar nav { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .sidebar button {
   padding: 10px 14px;
@@ -38,9 +47,25 @@ body { display: block; font-family: system-ui, sans-serif; }
 .sidebar button:hover { background: rgba(255, 255, 255, 0.1); }
 .sidebar button.active { background: #3b82f6; }
 
+/* Sous-menus (services, compétences) */
+.submenu {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 0 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar .submenu button { width: 100%; padding: 6px 12px; font-size: 0.9rem; opacity: 0.8; }
+.sidebar .submenu button.active { background: rgba(59, 130, 246, 0.35); opacity: 1; }
+
+
+/* ===== Contenu : une section = un écran, scroll-snap entre les sections ===== */
+
+.content-wrap { position: relative; flex: 1; min-width: 0; min-height: 0; }
+
 .content {
-  flex: 1;
-  min-width: 0;
+  height: 100%;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
@@ -48,44 +73,53 @@ body { display: block; font-family: system-ui, sans-serif; }
   outline: none;
 }
 .content::-webkit-scrollbar { display: none; }
+.content ul { text-align: left; }
 
 .content section {
-  min-height: 100%;          /* une section = la hauteur de l'écran, plus si besoin */
-  padding: 32px;             /* le padding passe de .content aux sections */
+  position: relative;
+  min-height: 100%;
+  padding: 72px 32px;        /* marge haut/bas pour ne pas passer sous les flèches */
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.content ul { text-align: left; }
 
-.content section { position: relative; }   /* à ajouter dans la règle existante */
+/* ===== Flèches précédent / suivant ===== */
 
-/* Flèche de l'accueil */
-.scroll-arrow {
+.arrow {
   position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 8px 32px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 24px;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
   color: #3b82f6;
   cursor: pointer;
-  animation: bounce 1.6s ease-in-out infinite;
+  animation: nudge 1.6s ease-in-out infinite;
 }
-@keyframes bounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50%      { transform: translateX(-50%) translateY(10px); }
-}
+.arrow span { font-size: 0.75rem; opacity: 0.6; }
+.arrow:hover span { opacity: 1; }
+.arrow-up   { top: 8px;    --dy: -6px; }
+.arrow-down { bottom: 8px; --dy: 6px; }
+/* @keyframes nudge { 50% { transform: translateY(var(--dy)); } } ANIMATION */
 
-/* Services en accordéon */
-.services { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; }
 
-.service { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+/* ===== Accordéon (services, compétences) ===== */
 
-.service-title {
+.accordion { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; }
+
+.accordion-item { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+
+.accordion-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -99,32 +133,83 @@ body { display: block; font-family: system-ui, sans-serif; }
   text-align: left;
   cursor: pointer;
 }
-.service-title:hover { background: rgba(59, 130, 246, 0.08); }
+.accordion-title:hover { background: rgba(59, 130, 246, 0.08); }
 
 .chevron { transition: transform 0.3s; }
-.service.open .chevron { transform: rotate(180deg); }
+.accordion-item.open .chevron { transform: rotate(180deg); }
 
 /* Déroulement animé : la hauteur passe de 0fr à 1fr */
-.service-body {
+.accordion-body {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.3s ease;
 }
-.service.open .service-body { grid-template-rows: 1fr; }
-.service-body > div { overflow: hidden; }
-.service-body p, .service-body ul { margin: 0 16px 16px; }
+.accordion-item.open .accordion-body { grid-template-rows: 1fr; }
+.accordion-body > div { overflow: hidden; }
+.accordion-body p, .accordion-body ul { margin: 0 16px 16px; }
 
-/* Phones: sidebar becomes a top bar */
-@media (max-width: 700px) {
-  .layout { flex-direction: column; }
-  .sidebar { width: 100%; flex-direction: row; justify-content: space-between; padding: 8px 12px; gap: 8px; }
-  .logo { width: 40px; }
-  .sidebar nav { flex-direction: row; width: auto; }
-  .content section { padding: 16px; }
-  .sidebar header { display: none; } 
+
+/* ===== CV ===== */
+
+.cv { padding: 0 16px 16px; }
+
+.btn {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #3b82f6;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.9rem;
 }
 
+/* Fenêtre de défilement du CV : ici la scrollbar est visible, c'est voulu */
+.cv-window {
+  display: block;
+  width: 100%;
+  height: clamp(240px, calc(100dvh - 400px), 640px);  /* ajuste le 400px si ça déborde */
+  overflow-y: auto;
+  overscroll-behavior: contain;   /* arrivé au bout, la molette ne saute pas à la section suivante */
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+.cv-page {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.cv-page:last-child { margin-bottom: 0; }
 
 
-.sidebar header { font-weight: 600; text-align: center; line-height: 1.3; }
+/* ===== Téléphones : la sidebar devient une barre en haut ===== */
 
+@media (max-width: 700px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px 12px;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .sidebar header { display: none; }
+  .submenu { display: none; }
+  .logo { width: 40px; }
+  .sidebar nav {
+    flex-direction: row;
+    width: auto;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sidebar nav::-webkit-scrollbar { display: none; }
+  .sidebar button { padding: 6px 10px; font-size: 0.85rem; white-space: nowrap; }
+  .content section { padding: 72px 16px; }
+}

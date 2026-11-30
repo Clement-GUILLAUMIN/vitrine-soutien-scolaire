@@ -1,85 +1,82 @@
-import { useState, useEffect, useRef } from 'react'
+import { Fragment, useState, useEffect, useRef } from 'react'
 import './App.css'
 import logo from './assets/logo_soutien_maxim.jpeg'
-import { annonces, competences } from './FrontendData.jsx'
+import { annonces, competences, cv } from './FrontendData.jsx'
+
 
 const email_clem = "clement.guillaumin.dev@gmail.com"
 const tel_clem = "06 77 43 63 65"
 
-function Accueil({ goTo }) {
+/* ---------- Petits composants réutilisables ---------- */
+
+function Chevron({ up }) {
+  return (
+    <svg viewBox="0 0 64 28" width="56" height="24" fill="none" stroke="currentColor"
+         strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={up ? "M6 22 L32 6 L58 22" : "M6 6 L32 22 L58 6"} />
+    </svg>
+  )
+}
+
+// Accordéon générique : items = [{ title, content }], un seul ouvert à la fois
+function Accordion({ items, open, setOpen }) {
+  return (
+    <div className="accordion">
+      {items.map((item, i) => {
+        const isOpen = open === i
+        return (
+          <article key={item.title} className={`accordion-item ${isOpen ? "open" : ""}`}>
+            <button
+              className="accordion-title"
+              aria-expanded={isOpen}
+              onClick={() => setOpen(isOpen ? null : i)}
+            >
+              {item.title}
+              <span className="chevron" aria-hidden="true">▾</span>
+            </button>
+            <div className="accordion-body">
+              <div>{item.content}</div>
+            </div>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ---------- Sections ---------- */
+
+function Accueil() {
   return (
     <>
       <h2>Bienvenue</h2>
       <p>Soutien scolaire du primaire au lycée, en présentiel ou en distanciel.</p>
-      {/* <button className="cta" onClick={() => goTo("services")}>
-        Voir les services
-      </button> */}
-      <button
-        className="scroll-arrow"
-        onClick={() => goTo("services")}
-        aria-label="Voir les services"
-      >
-        <svg viewBox="0 0 64 28" width="64" height="28" fill="none"
-             stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 6 L32 22 L58 6" />
-        </svg>
-      </button>
     </>
   )
 }
 
-function Competences() {
-  return (
-    <>
-      <h2>Mes compétences</h2>
-      <ul>
-        {competences.map((c) => <li key={c}>{c}</li>)}
-      </ul>
-    </>
-  )
-}
-
-function Services({ active }) {
-  const [open, setOpen] = useState(null) // index du service déroulé
-
-  // Quand on arrive sur la section, on déroule le premier service
-  useEffect(() => {
-    if (active === "services") setOpen((o) => (o === null ? 0 : o))
-  }, [active])
+function Services({ open, setOpen }) {
+  const items = annonces.map((a) => ({
+    title: a.titre,
+    content: (
+      <>
+        <p>{a.matieres}</p>
+        {a.liste && (
+          <ul>{a.liste.map((m) => <li key={m}>{m}</li>)}</ul>
+        )}
+        <p>
+          <strong>Tarif</strong><br />
+          Présentiel : {a.tarif.presentiel} €/h<br />
+          Distanciel : {a.tarif.distanciel} €/h
+        </p>
+      </>
+    ),
+  }))
 
   return (
     <>
       <h2>Services proposés</h2>
-      <div className="services">
-        {annonces.map((a, i) => {
-          const isOpen = open === i
-          return (
-            <article key={a.titre} className={`service ${isOpen ? "open" : ""}`}>
-              <button
-                className="service-title"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : i)}
-              >
-                {a.titre}
-                <span className="chevron" aria-hidden="true">▾</span>
-              </button>
-              <div className="service-body">
-                <div>
-                  <p>{a.matieres}</p>
-                  {a.liste && (
-                    <ul>{a.liste.map((m) => <li key={m}>{m}</li>)}</ul>
-                  )}
-                  <p>
-                    <strong>Tarif</strong><br />
-                    Présentiel : {a.tarif.presentiel} €/h<br />
-                    Distanciel : {a.tarif.distanciel} €/h
-                  </p>
-                </div>
-              </div>
-            </article>
-          )
-        })}
-      </div>
+      <Accordion items={items} open={open} setOpen={setOpen} />
     </>
   )
 }
@@ -96,17 +93,52 @@ function Contact() {
   )
 }
 
+const TITRES_COMPETENCES = ["Mes compétences", "Mon CV complet"]
+
+function Competences({ open, setOpen }) {
+  const items = [
+    {
+      title: TITRES_COMPETENCES[0],
+      content: <ul>{competences.map((c) => <li key={c}>{c}</li>)}</ul>,
+    },
+    {
+      title: TITRES_COMPETENCES[1],
+      content: (
+        <div className="cv">
+         <a className="btn" href={cv.pdf} download="CV.pdf">Télécharger le PDF</a>
+          <div className="cv-window" tabIndex={0} aria-label="Aperçu du CV">
+            <img src={cv.image} alt="CV" className="cv-page" />
+          </div>
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <>
+      <h2>Compétences et CV</h2>
+      <Accordion items={items} open={open} setOpen={setOpen} />
+    </>
+  )
+}
+
+// `items` = sous-sections affichées dans la sidebar
 const sections = [
   { id: "accueil", label: "Accueil", Component: Accueil },
-  { id: "services", label: "Services", Component: Services },
+  { id: "services", label: "Services", Component: Services, items: annonces.map((a) => a.titre) },
   { id: "contact", label: "Contact", Component: Contact },
-  { id: "competences", label: "Compétences", Component: Competences },
-  
+  { id: "competences", label: "Compétences", Component: Competences, items: TITRES_COMPETENCES },
 ]
+
+/* ---------- Application ---------- */
 
 export default function App() {
   const [active, setActive] = useState("accueil")
+  const [open, setOpen] = useState({})   // sous-section ouverte par section, ex. { services: 0, competences: 1 }
   const contentRef = useRef(null)
+  const index = sections.findIndex((s) => s.id === active)
+
+  const setOpenIn = (id, i) => setOpen((o) => ({ ...o, [id]: i }))
 
   useEffect(() => {
     const content = contentRef.current
@@ -125,9 +157,20 @@ export default function App() {
     return () => observer.disconnect()
   }, [])
 
+  // Arrivée sur une section à sous-sections : on ouvre la première si rien n'est ouvert
+  useEffect(() => {
+    const s = sections.find((s) => s.id === active)
+    if (s.items) setOpen((o) => (o[active] == null ? { ...o, [active]: 0 } : o))
+  }, [active])
+
   const goTo = (id) => {
     document.getElementById(id).scrollIntoView({ behavior: "smooth" })
     contentRef.current.focus({ preventScroll: true })
+  }
+
+  const openFromMenu = (sectionId, i) => {
+    setOpenIn(sectionId, i)
+    goTo(sectionId)
   }
 
   return (
@@ -137,24 +180,55 @@ export default function App() {
         <img src={logo} alt="Logo" className="logo" />
         <nav>
           {sections.map((s) => (
-            <button
-              key={s.id}
-              className={s.id === active ? "active" : ""}
-              onClick={() => goTo(s.id)}
-            >
-              {s.label}
-            </button>
+            <Fragment key={s.id}>
+              <button
+                className={s.id === active ? "active" : ""}
+                onClick={() => goTo(s.id)}
+              >
+                {s.label}
+              </button>
+
+              {s.items && (
+                <ul className="submenu">
+                  {s.items.map((title, i) => (
+                    <li key={title}>
+                      <button
+                        className={active === s.id && open[s.id] === i ? "active" : ""}
+                        onClick={() => openFromMenu(s.id, i)}
+                      >
+                        {title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Fragment>
           ))}
         </nav>
       </aside>
 
-     <main className="content" ref={contentRef} tabIndex={0}>
-  {sections.map((s) => (
-    <section key={s.id} id={s.id}>
-      <s.Component goTo={goTo} active={active} />
-    </section>
-  ))}
-</main>
+      <div className="content-wrap">
+        <main className="content" ref={contentRef} tabIndex={0}>
+          {sections.map((s) => (
+            <section key={s.id} id={s.id}>
+              <s.Component open={open[s.id]} setOpen={(i) => setOpenIn(s.id, i)} />
+            </section>
+          ))}
+        </main>
+
+        {index > 0 && (
+          <button className="arrow arrow-up" onClick={() => goTo(sections[index - 1].id)}>
+            <Chevron up />
+            <span>section précédente</span>
+          </button>
+        )}
+        {index < sections.length - 1 && (
+          <button className="arrow arrow-down" onClick={() => goTo(sections[index + 1].id)}>
+            <span>section suivante</span>
+            <Chevron />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
