@@ -54,18 +54,20 @@ function Accueil() {
         <strong>Soutien<br />scolaire ?</strong>
       </h2>
 
-      <div className="hero-visual">
-        <ul className="badges">
-          <li>Primaire</li>
-          <li>Collège</li>
-          <li>Lycée</li>
-        </ul>
+      <div className="hero-body">
         <img src={photoClement} alt="Portrait" className="hero-photo" />
-      </div>
 
-      <p className="hero-text">
-        Je propose du soutien scolaire en présentiel et en distanciel.
-      </p>
+        <div className="hero-info">
+          <p className="hero-text">
+            Je propose du soutien scolaire en présentiel et en distanciel.
+          </p>
+          <ul className="badges">
+            <li>Primaire</li>
+            <li>Collège</li>
+            <li>Lycée</li>
+          </ul>
+        </div>
+      </div>
     </div>
   )
 }

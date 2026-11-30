@@ -187,67 +187,76 @@ body { display: block; font-family: system-ui, sans-serif; }
 
 /* ===== Accueil (inspiré du flyer) ===== */
 
-/* flex-wrap : trois colonnes sur grand écran, empilé automatiquement sur téléphone */
 .hero {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 32px 40px;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;            /* enlève cette ligne pour aligner le bloc à gauche */
 }
 
+/* Titre : le fond sombre suit chaque ligne de texte */
 .hero-title { margin: 0; font-weight: 400; text-transform: uppercase; }
 .hero-title span {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-size: clamp(1.1rem, 2.4vw, 1.6rem);
   font-weight: 300;
   letter-spacing: 0.12em;
 }
 .hero-title strong {
-  display: inline-block;
-  padding: 12px 20px;
-  border-radius: 16px;
+  display: inline;           /* inline (pas inline-block) : c'est ce qui permet au fond de suivre les lignes */
+  padding: 0.12em 0.5em;
+  border-radius: 0.4em;
   background: #374151;
   color: #fff;
-  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.3;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;   /* padding et coins arrondis répétés sur chaque ligne */
 }
 
-.hero-visual { flex: 0 0 260px; max-width: 100%; }
-
-.badges {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
+/* Photo à gauche, texte et niveaux à droite (passe en colonne sur téléphone) */
+.hero-body {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.badges li {
-  padding: 2px 14px;
-  border-radius: 8px;
-  background: #9ca3af;
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  align-items: center;
+  gap: 32px;
 }
 
 .hero-photo {
-  display: block;
-  width: 100%;
+  flex: 0 0 260px;
+  width: 260px;
+  max-width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   object-position: center top;   /* garde le visage cadré en haut */
   border-radius: 24px;
 }
 
-.hero-text { flex: 1 1 260px; max-width: 360px; margin: 0; font-size: 1.1rem; }
+.hero-info { flex: 1 1 260px; display: flex; flex-direction: column; gap: 20px; }
+.hero-text { margin: 0; font-size: 1.25rem; }
 
+.badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.badges li {
+  padding: 6px 20px;
+  border-radius: 10px;
+  background: #9ca3af;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
 
 
